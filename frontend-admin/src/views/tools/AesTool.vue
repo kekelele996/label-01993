@@ -31,25 +31,24 @@
 
 <script>
 import { aesProcess } from '@/api/tools'
+import toolMixin from '@/mixins/toolMixin'
 
 export default {
   name: 'AesTool',
+  mixins: [toolMixin],
   data() {
-    return { inputText: '', secretKey: '', result: '', loading: false }
+    return { secretKey: '' }
   },
   methods: {
-    async process(action) {
-      if (!this.inputText.trim()) { this.$message.warning('请输入文本'); return }
-      if (!this.secretKey.trim()) { this.$message.warning('请输入密钥'); return }
-      this.loading = true
-      try {
-        const res = await aesProcess({ text: this.inputText, key: this.secretKey, action })
-        this.result = res.data.result
-      } catch (e) { /* handled */ }
-      this.loading = false
-    },
-    clear() { this.inputText = ''; this.result = '' },
-    copy() { navigator.clipboard.writeText(this.result).then(() => this.$message.success('已复制')) }
+    process(action) {
+      this.executeProcess(aesProcess, () => {
+        if (!this.secretKey.trim()) {
+          this.$message.warning('请输入密钥')
+          return null
+        }
+        return { text: this.inputText, key: this.secretKey, action }
+      })
+    }
   }
 }
 </script>
