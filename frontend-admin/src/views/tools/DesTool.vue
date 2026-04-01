@@ -31,25 +31,17 @@
 
 <script>
 import { desProcess } from '@/api/tools'
+import toolMixin from '@/mixins/toolMixin'
 
 export default {
   name: 'DesTool',
+  mixins: [toolMixin],
   data() {
-    return { inputText: '', secretKey: '', result: '', loading: false }
-  },
-  methods: {
-    async process(action) {
-      if (!this.inputText.trim()) { this.$message.warning('请输入文本'); return }
-      if (!this.secretKey.trim()) { this.$message.warning('请输入密钥'); return }
-      this.loading = true
-      try {
-        const res = await desProcess({ text: this.inputText, key: this.secretKey, action })
-        this.result = res.data.result
-      } catch (e) { /* handled */ }
-      this.loading = false
-    },
-    clear() { this.inputText = ''; this.result = '' },
-    copy() { navigator.clipboard.writeText(this.result).then(() => this.$message.success('已复制')) }
+    return {
+      secretKey: '',
+      apiFn: desProcess,
+      needSecretKey: true
+    }
   }
 }
 </script>
